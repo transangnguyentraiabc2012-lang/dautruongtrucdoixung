@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đấu Trường Hình Có Trục Đối Xứng - Toán 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+        .btn-bounce {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        .option-card {
+            transition: all 0.2s ease;
+        }
+        .option-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.2);
+            border-color: #6366f1;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(250, 204, 21, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.9); }
+        }
+        .podium-1 { animation: pulseGlow 2s infinite; }
+        .svg-container svg {
+            max-height: 170px;
+            width: auto;
+            margin: 0 auto;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    </style>
+</head>
+<body class="p-3 sm:p-5 flex flex-col items-center justify-center">
+
+    <!-- Top Floating Bar: Audio & Teacher QR Button -->
+    <div class="w-full max-w-4xl flex justify-between items-center mb-3 px-1">
+        <div class="flex items-center gap-2 text-white">
+            <span class="text-2xl">🎯</span>
+            <span class="font-extrabold text-sm sm:text-base tracking-wide text-amber-300">TOÁN 6 • CHƯƠNG V: TÍNH ĐỐI XỨNG</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btn-sound" onclick="toggleSound()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-white/20 transition">
+                <span id="sound-icon">🔊</span> <span id="sound-text" class="hidden sm:inline">Âm thanh: Bật</span>
+            </button>
+            <button onclick="openQRModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md transition btn-bounce">
+                <span>📱</span> <span>Mã QR Lớp Học</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="w-full max-w-4xl">
+
+        <!-- 1. SCREEN: LOGIN -->
+        <section id="screen-login" class="glass-card rounded-3xl p-6 sm:p-10 text-center max-w-xl mx-auto">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-500 text-white text-4xl shadow-lg mb-4">
+                🦋
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-indigo-950 mb-2 leading-tight">
+                ĐẤU TRƯỜNG TRỤC ĐỐI XỨNG
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 font-semibold">
+                Chinh phục 12 thử thách nhận biết & vận dụng hình có trục đối xứng!
+            </p>
+
+            <form id="login-form" onsubmit="startGame(event)" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-sm font-extrabold text-slate-700 mb-1">Họ và tên học sinh <span class="text-rose-500">*</span></label>
+                    <input type="text" id="student-name" required placeholder="Ví dụ: Nguyễn Văn An"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none font-bold text-slate-800 text-base">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-extrabold text-slate-700 mb-1">Chọn Lớp <span class="text-rose-500">*</span></label>
+                    <select id="student-class" required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none font-bold text-slate-800 text-base bg-white">
+                        <option value="">-- Chọn lớp của em --</option>
+                        <option value="6/1">Lớp 6/1</option>
+                        <option value="6/2">Lớp 6/2</option>
+                        <option value="6/3">Lớp 6/3</option>
+                        <option value="6/4">Lớp 6/4</option>
+                        <option value="6/5">Lớp 6/5</option>
+                        <option value="6/6">Lớp 6/6</option>
+                    </select>
+                </div>
+
+                <div class="bg-indigo-50 rounded-xl p-3.5 text-xs sm:text-sm text-indigo-900 border border-indigo-100 space-y-1">
+                    <p class="font-extrabold">📌 Luật thi đấu:</p>
+                    <p>• Gồm <strong>12 câu hỏi</strong> trắc nghiệm trực quan về Hình có trục đối xứng.</p>
+                    <p>• Xếp hạng ưu tiên: <strong>Điểm số cao nhất</strong> → <strong>Thời gian làm bài nhanh nhất</strong>.</p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-black text-lg shadow-xl btn-bounce flex items-center justify-center gap-2 mt-2">
+                    <span>🚀</span> <span>BẮT ĐẦU THỬ THÁCH</span>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 flex justify-center">
+                <button onclick="showLeaderboardOnly()" class="text-indigo-600 hover:text-indigo-800 font-extrabold text-sm flex items-center gap-1.5">
+                    <span>🏆</span> <span>Xem Bảng Xếp Hạng & Thống Kê Lớp</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. SCREEN: QUIZ GAMEPLAY -->
+        <section id="screen-quiz" class="hidden glass-card rounded-3xl p-4 sm:p-7">
+            <!-- Header info -->
+            <div class="flex flex-wrap justify-between items-center gap-2 pb-4 border-b-2 border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-black flex items-center justify-center text-lg">
+                        🎓
+                    </div>
+                    <div>
+                        <div id="hud-name" class="font-black text-slate-800 text-sm sm:text-base leading-tight">Học sinh</div>
+                        <div id="hud-class" class="text-xs font-bold text-indigo-600">Lớp</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-center">
+                        <div class="text-[10px] font-bold text-amber-700 uppercase">Thời gian</div>
+                        <div id="hud-timer" class="font-black text-amber-600 text-sm sm:text-base">00:00</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-center">
+                        <div class="text-[10px] font-bold text-emerald-700 uppercase">Điểm số</div>
+                        <div id="hud-score" class="font-black text-emerald-600 text-sm sm:text-base">0.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="my-4">
+                <div class="flex justify-between text-xs font-extrabold text-slate-500 mb-1">
+                    <span id="question-counter">Câu 1 / 12</span>
+                    <span id="question-level" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Mức độ: Nhận biết</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-300" style="width: 8.33%"></div>
+                </div>
+            </div>
+
+            <!-- Question Content & Visual SVG -->
+            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 mb-4">
+                <h2 id="question-text" class="text-base sm:text-xl font-extrabold text-slate-900 mb-3 leading-snug">
+                    Nội dung câu hỏi...
+                </h2>
+                <div id="question-visual" class="svg-container flex justify-center items-center py-2">
+                    <!-- Dynamic SVG injected here -->
+                </div>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Buttons A, B, C, D injected here -->
+            </div>
+
+            <!-- Instant Explanation & Next Button -->
+            <div id="feedback-box" class="hidden mt-4 p-4 rounded-2xl border-2">
+                <div class="flex items-start gap-3">
+                    <span id="feedback-icon" class="text-2xl">💡</span>
+                    <div class="flex-1">
+                        <div id="feedback-title" class="font-black text-base mb-1">Chính xác!</div>
+                        <p id="feedback-desc" class="text-xs sm:text-sm font-semibold text-slate-700"></p>
+                    </div>
+                </div>
+                <button onclick="nextQuestion()" class="mt-3 w-full sm:w-auto sm:float-right px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow btn-bounce">
+                    Câu tiếp theo ➔
+                </button>
+                <div class="clear-both"></div>
+            </div>
+        </section>
+
+        <!-- 3. SCREEN: RESULTS & LEADERBOARD -->
+        <section id="screen-result" class="hidden space-y-5">
+            <!-- Personal Score Banner (Shown after finishing quiz) -->
+            <div id="personal-summary" class="glass-card rounded-3xl p-6 text-center relative overflow-hidden">
+                <div class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-xs mb-2">
+                    HOÀN THÀNH THỬ THÁCH
+                </div>
+                <h2 id="res-student-info" class="text-xl sm:text-2xl font-black text-slate-900">Nguyễn Văn An - Lớp 6/1</h2>
+                
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-lg mx-auto my-4">
+                    <div class="bg-indigo-50 p-3 rounded-2xl border border-indigo-100">
+                        <div class="text-xs font-bold text-indigo-600">ĐIỂM HỆ 10</div>
+                        <div id="res-score" class="text-2xl sm:text-3xl font-black text-indigo-900">10.0</div>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600">SỐ CÂU ĐÚNG</div>
+                        <div id="res-correct" class="text-2xl sm:text-3xl font-black text-emerald-900">12/12</div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-2xl border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600">THỜI GIAN</div>
+                        <div id="res-time" class="text-2xl sm:text-3xl font-black text-amber-900">45s</div>
+                    </div>
+                </div>
+
+                <div id="res-rank-badge" class="inline-flex items-center gap-2 px-5 py-2 rounded-2xl font-black text-sm sm:text-base bg-emerald-100 text-emerald-800">
+                    🏅 Xếp loại: TỐT
+                </div>
+            </div>
+
+            <!-- TOP 3 PODIUM COMMENDATION -->
+            <div class="glass-card rounded-3xl p-6">
+                <div class="text-center mb-5">
+                    <h3 class="text-xl sm:text-2xl font-black text-indigo-950 flex items-center justify-center gap-2">
+                        <span>👑</span> <span>BẢNG VÀNG TUYÊN DƯƠNG TOP 3 XUẤT SẮC</span> <span>👑</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm font-bold text-slate-500">Vinh danh 3 chiến binh điểm cao nhất & trả lời nhanh nhất</p>
+                </div>
+
+                <div id="top3-podium" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <!-- Top 1, 2, 3 injected dynamically -->
+                </div>
+            </div>
+
+            <!-- CLASS STATISTICS (THÔNG TƯ 22) & FULL LEADERBOARD -->
+            <div class="glass-card rounded-3xl p-6">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black text-slate-900">📊 Thống Kê Kết Quả & Bảng Xếp Loại</h3>
+                        <p class="text-xs font-bold text-slate-500">Phân loại tự động theo chuẩn đánh giá Thông tư 22</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="filter-class" onchange="renderLeaderboardAndStats()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-extrabold bg-white">
+                            <option value="ALL">Tất cả các lớp</option>
+                            <option value="6/1">Lớp 6/1</option>
+                            <option value="6/2">Lớp 6/2</option>
+                            <option value="6/3">Lớp 6/3</option>
+                            <option value="6/4">Lớp 6/4</option>
+                            <option value="6/5">Lớp 6/5</option>
+                            <option value="6/6">Lớp 6/6</option>
+                        </select>
+                        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1">
+                            <span>📥</span> <span>Xuất Excel (CSV)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4-Tier Statistics Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+                        <div class="text-xs font-extrabold text-emerald-700">TỐT (8,0 - 10)</div>
+                        <div id="stat-tot" class="text-xl sm:text-2xl font-black text-emerald-900 my-0.5">0 (0%)</div>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center">
+                        <div class="text-xs font-extrabold text-blue-700">KHÁ (6,5 - 7,9)</div>
+                        <div id="stat-kha" class="text-xl sm:text-2xl font-black text-blue-900 my-0.5">0 (0%)</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+                        <div class="text-xs font-extrabold text-amber-700">ĐẠT (5,0 - 6,4)</div>
+                        <div id="stat-dat" class="text-xl sm:text-2xl font-black text-amber-900 my-0.5">0 (0%)</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+                        <div class="text-xs font-extrabold text-rose-700">CHƯA ĐẠT (&lt; 5,0)</div>
+                        <div id="stat-chuadat" class="text-xl sm:text-2xl font-black text-rose-900 my-0.5">0 (0%)</div>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Table -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs font-black uppercase">
+                                <th class="py-3 px-3 text-center">Hạng</th>
+                                <th class="py-3 px-3">Họ và tên</th>
+                                <th class="py-3 px-3 text-center">Lớp</th>
+                                <th class="py-3 px-3 text-center">Điểm</th>
+                                <th class="py-3 px-3 text-center">Thời gian</th>
+                                <th class="py-3 px-3 text-center">Xếp loại</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y divide-slate-200 text-xs sm:text-sm font-bold">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-5 flex flex-wrap justify-between items-center gap-3">
+                    <button onclick="resetToLogin()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm btn-bounce">
+                        🔄 Lượt chơi mới / Học sinh khác
+                    </button>
+                    <button onclick="clearAllRecords()" class="text-xs font-bold text-slate-400 hover:text-rose-600 underline">
+                        Xóa dữ liệu lưu tạm trên máy này
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: QR CODE FOR STUDENTS TO SCAN -->
+    <div id="qr-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl relative">
+            <button onclick="closeQRModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+            <h3 class="text-xl font-black text-indigo-950 mb-1">📱 Quét Mã QR Vào Thi</h3>
+            <p class="text-xs font-bold text-slate-500 mb-4">Học sinh dùng Camera điện thoại hoặc Zalo để quét mã tham gia ngay</p>
+            <div id="qrcode-box" class="flex justify-center items-center p-4 bg-white border-2 border-indigo-100 rounded-2xl mx-auto w-fit mb-4 shadow-inner"></div>
+            <div class="bg-slate-100 p-2.5 rounded-xl text-[11px] font-bold text-slate-600 break-all mb-3" id="current-url-text"></div>
+            <button onclick="copyGameLink()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm btn-bounce">
+                📋 Sao chép đường link trò chơi
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. WEB AUDIO API SOUND SYNTHESIZER (NO EXTERNAL MP3 NEEDED)
+        // ==========================================
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        function sfxClick() { playTone(520, 'sine', 0.08, 0, 0.1); }
+        function sfxCorrect() {
+            playTone(523.25, 'triangle', 0.15, 0, 0.18);
+            playTone(659.25, 'triangle', 0.15, 0.08, 0.18);
+            playTone(783.99, 'triangle', 0.25, 0.16, 0.2);
+        }
+        function sfxWrong() {
+            playTone(260, 'sawtooth', 0.2, 0, 0.14);
+            playTone(195, 'sawtooth', 0.3, 0.15, 0.14);
+        }
+        function sfxVictory() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+            notes.forEach((n, i) => playTone(n, 'triangle', 0.22, i * 0.12, 0.2));
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').innerText = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-text').innerText = soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+            if (soundEnabled) sfxClick();
+        }
+
+        // ==========================================
+        // 2. QUESTION BANK WITH RICH VECTOR SVG GRAPHICS
+        // ==========================================
+        const QUESTIONS = [
+            {
+                level: "Nhận biết",
+                q: "Hình chữ nhật (không phải hình vuông) có bao nhiêu trục đối xứng?",
+                svg: `<svg viewBox="0 0 260 150">
+                        <rect x="40" y="25" width="180" height="100" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+                        <line x1="130" y1="10" x2="130" y2="140" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
+                        <line x1="20" y1="75" x2="240" y2="75" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
+                        <circle cx="130" cy="75" r="4" fill="#1e3a8a"/>
+                      </svg>`,
+                options: ["1 trục đối xứng", "2 trục đối xứng", "4 trục đối xứng", "Không có trục đối xứng"],
+                answer: 1,
+                explain: "Hình chữ nhật có đúng 2 trục đối xứng là hai đường thẳng đi qua trung điểm hai cặp cạnh đối diện (hai đường chéo KHÔNG phải trục đối xứng)."
+            },
+            {
+                level: "Nhận biết",
+                q: "Trong các chữ cái in hoa sau đây, chữ cái nào KHÔNG có trục đối xứng?",
+                svg: `<svg viewBox="0 0 320 110">
+                        <rect x="15" y="15" width="65" height="80" rx="12" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.5"/>
+                        <text x="47" y="70" font-size="46" font-weight="900" text-anchor="middle" fill="#581c87">A</text>
+                        <rect x="90" y="15" width="65" height="80" rx="12" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/>
+                        <text x="122" y="70" font-size="46" font-weight="900" text-anchor="middle" fill="#0c4a6e">H</text>
+                        <rect x="165" y="15" width="65" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+                        <text x="197" y="70" font-size="46" font-weight="900" text-anchor="middle" fill="#78350f">N</text>
+                        <rect x="240" y="15" width="65" height="80" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+                        <text x="272" y="70" font-size="46" font-weight="900" text-anchor="middle" fill="#14532d">M</text>
+                      </svg>`,
+                options: ["Chữ A", "Chữ H", "Chữ N", "Chữ M"],
+                answer: 2,
+                explain: "Chữ N không có đường thẳng nào chia nó thành hai nửa gấp chồng khít lên nhau (chữ N chỉ có tâm đối xứng)."
+            },
+            {
+                level: "Thông hiểu",
+                q: "Khẳng định nào sau đây là SAI khi nói về trục đối xứng của các hình phẳng?",
+                svg: `<svg viewBox="0 0 280 140">
+                        <polygon points="30,115 70,35 130,35 170,115" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+                        <line x1="100" y1="15" x2="100" y2="130" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>
+                        <polygon points="185,115 215,35 265,35 235,115" fill="#fed7aa" stroke="#ea580c" stroke-width="3"/>
+                      </svg>`,
+                options: [
+                    "Hình thang cân có 1 trục đối xứng",
+                    "Hình bình hành có 2 trục đối xứng",
+                    "Hình thoi có 2 trục đối xứng là hai đường chéo",
+                    "Hình vuông có 4 trục đối xứng"
+                ],
+                answer: 1,
+                explain: "Hình bình hành thông thường KHÔNG có trục đối xứng nào. Khi gấp theo đường chéo hay đường trung bình, hai nửa đều bị lệch góc."
+            },
+            {
+                level: "Nhận biết",
+                q: "Tam giác đều có tất cả bao nhiêu trục đối xứng?",
+                svg: `<svg viewBox="0 0 220 155">
+                        <polygon points="110,20 35,135 185,135" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+                        <line x1="110" y1="8" x2="110" y2="148" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4"/>
+                        <line x1="25" y1="142" x2="160" y2="68" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4"/>
+                        <line x1="195" y1="142" x2="60" y2="68" stroke="#e11d48" stroke-width="2" stroke-dasharray="5,4"/>
+                      </svg>`,
+                options: ["1 trục đối xứng", "2 trục đối xứng", "3 trục đối xứng", "6 trục đối xứng"],
+                answer: 2,
+                explain: "Tam giác đều có 3 trục đối xứng là 3 đường thẳng đi qua mỗi đỉnh và trung điểm của cạnh đối diện."
+            },
+            {
+                level: "Thông hiểu",
+                q: "Quan sát biển báo giao thông dưới đây. Biển báo này có bao nhiêu trục đối xứng?",
+                svg: `<svg viewBox="0 0 180 150">
+                        <circle cx="90" cy="75" r="55" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+                        <circle cx="90" cy="75" r="42" fill="#ffffff"/>
+                        <rect x="56" y="67" width="68" height="16" rx="3" fill="#ef4444"/>
+                      </svg>`,
+                options: ["1 trục đối xứng", "2 trục đối xứng", "4 trục đối xứng", "Vô số trục đối xứng"],
+                answer: 1,
+                explain: "Biển báo 'Đường cấm đi ngược chiều' có vạch trắng nằm ngang nên có đúng 2 trục đối xứng: 1 trục dọc và 1 trục ngang đi qua tâm biển báo."
+            },
+            {
+                level: "Vận dụng",
+                q: "Trên lưới ô vuông có trục đối xứng d thẳng đứng. Điểm A nằm bên trái trục d và cách trục d là 4 ô vuông. Điểm A' đối xứng với A qua d sẽ nằm ở đâu?",
+                svg: `<svg viewBox="0 0 280 140">
+                        <g stroke="#cbd5e1" stroke-width="1">
+                            <line x1="20" y1="20" x2="260" y2="20"/><line x1="20" y1="45" x2="260" y2="45"/>
+                            <line x1="20" y1="70" x2="260" y2="70"/><line x1="20" y1="95" x2="260" y2="95"/>
+                            <line x1="20" y1="120" x2="260" y2="120"/>
+                            <line x1="40" y1="10" x2="40" y2="130"/><line x1="65" y1="10" x2="65" y2="130"/>
+                            <line x1="90" y1="10" x2="90" y2="130"/><line x1="115" y1="10" x2="115" y2="130"/>
+                            <line x1="140" y1="10" x2="140" y2="130"/><line x1="165" y1="10" x2="165" y2="130"/>
+                            <line x1="190" y1="10" x2="190" y2="130"/><line x1="215" y1="10" x2="215" y2="130"/>
+                            <line x1="240" y1="10" x2="240" y2="130"/>
+                        </g>
+                        <line x1="140" y1="5" x2="140" y2="135" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="148" y="18" fill="#ef4444" font-weight="900" font-size="14">d</text>
+                        <circle cx="40" cy="70" r="6" fill="#2563eb"/>
+                        <text x="32" y="60" fill="#1e3a8a" font-weight="900" font-size="14">A</text>
+                        <circle cx="240" cy="70" r="6" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+                        <text x="242" y="60" fill="#14532d" font-weight="900" font-size="14">?</text>
+                      </svg>`,
+                options: [
+                    "Bên phải trục d, cách d là 4 ô vuông trên cùng hàng ngang",
+                    "Bên phải trục d, cách d là 2 ô vuông",
+                    "Bên trái trục d, cách d là 4 ô vuông",
+                    "Nằm ngay trên trục d"
+                ],
+                answer: 0,
+                explain: "Hai điểm đối xứng qua trục thẳng đứng d phải nằm ở hai phía đối diện, trên cùng một đường vuông góc với d và cách đều trục d (cùng bằng 4 ô)."
+            },
+            {
+                level: "Nhận biết",
+                q: "Lục giác đều (hình 6 cạnh bằng nhau, 6 góc bằng nhau) có bao nhiêu trục đối xứng?",
+                svg: `<svg viewBox="0 0 200 150">
+                        <polygon points="100,15 152,45 152,105 100,135 48,105 48,45" fill="#ede9fe" stroke="#6d28d9" stroke-width="3"/>
+                        <line x1="100" y1="8" x2="100" y2="142" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="40" y1="40" x2="160" y2="110" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="160" y1="40" x2="40" y2="110" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="35" y1="75" x2="165" y2="75" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="68" y1="20" x2="132" y2="130" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4,3"/>
+                        <line x1="132" y1="20" x2="68" y2="130" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4,3"/>
+                      </svg>`,
+                options: ["3 trục đối xứng", "4 trục đối xứng", "6 trục đối xứng", "12 trục đối xứng"],
+                answer: 2,
+                explain: "Lục giác đều có 6 trục đối xứng: 3 đường chéo chính nối hai đỉnh đối diện và 3 đường thẳng đi qua trung điểm hai cạnh đối diện."
+            },
+            {
+                level: "Thông hiểu",
+                q: "Hình tròn có bao nhiêu trục đối xứng?",
+                svg: `<svg viewBox="0 0 180 150">
+                        <circle cx="90" cy="75" r="52" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+                        <line x1="90" y1="12" x2="90" y2="138" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>
+                        <line x1="27" y1="75" x2="153" y2="75" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>
+                        <line x1="45" y1="30" x2="135" y2="120" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>
+                        <line x1="135" y1="30" x2="45" y2="120" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,4"/>
+                        <circle cx="90" cy="75" r="4" fill="#db2777"/>
+                      </svg>`,
+                options: ["1 trục đối xứng", "2 trục đối xứng", "4 trục đối xứng", "Vô số trục đối xứng"],
+                answer: 3,
+                explain: "Mọi đường thẳng đi qua tâm O của hình tròn đều là trục đối xứng của hình tròn đó, nên hình tròn có vô số trục đối xứng."
+            },
+            {
+                level: "Vận dụng",
+                q: "Bạn Nam nói: “Đường chéo AC của hình chữ nhật ABCD chia hình chữ nhật thành hai tam giác bằng nhau nên AC là trục đối xứng của hình chữ nhật”. Nhận xét nào đúng?",
+                svg: `<svg viewBox="0 0 260 150">
+                        <rect x="45" y="25" width="170" height="95" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/>
+                        <line x1="45" y1="25" x2="215" y2="120" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,4"/>
+                        <text x="32" y="24" font-weight="900" font-size="14">A</text>
+                        <text x="220" y="24" font-weight="900" font-size="14">B</text>
+                        <text x="220" y="132" font-weight="900" font-size="14">C</text>
+                        <text x="32" y="132" font-weight="900" font-size="14">D</text>
+                      </svg>`,
+                options: [
+                    "Nam nói đúng vì hai tam giác ABC và ADC bằng nhau",
+                    "Nam nói sai vì khi gấp theo đường chéo AC, hai nửa không chồng khít lên nhau",
+                    "Nam nói đúng nếu chiều dài gấp đôi chiều rộng",
+                    "Cả hai đường chéo AC và BD đều là trục đối xứng"
+                ],
+                answer: 1,
+                explain: "Hai tam giác bằng nhau nhưng khi gập đôi theo đường chéo AC, đỉnh B và đỉnh D bị lệch hướng, không chồng khít lên nhau. Chỉ hình vuông mới có đường chéo là trục đối xứng."
+            },
+            {
+                level: "Nhận biết",
+                q: "Trong các hình ảnh tự nhiên và kiến trúc dưới đây, hình nào có trục đối xứng rõ nét nhất?",
+                svg: `<svg viewBox="0 0 220 145">
+                        <!-- Butterfly -->
+                        <path d="M110,70 C80,20 30,25 45,70 C30,105 75,125 110,85" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>
+                        <path d="M110,70 C140,20 190,25 175,70 C190,105 145,125 110,85" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/>
+                        <line x1="110" y1="15" x2="110" y2="130" stroke="#1e293b" stroke-width="3" stroke-dasharray="5,3"/>
+                        <ellipse cx="110" cy="75" rx="4" ry="28" fill="#1e293b"/>
+                      </svg>`,
+                options: [
+                    "Con bướm đang xòe hai cánh đều nhau",
+                    "Đám mây trôi tự do trên bầu trời",
+                    "Hòn đá cuội hình thù ngẫu nhiên",
+                    "Cành cây khô gãy khúc"
+                ],
+                answer: 0,
+                explain: "Con bướm xòe hai cánh đều nhau có đường sống lưng ở giữa là trục đối xứng, chia hai bên cánh đối xứng hoàn hảo."
+            },
+            {
+                level: "Vận dụng",
+                q: "Cho đoạn thẳng AB có độ dài bằng 6 cm. Trục đối xứng d của đoạn thẳng AB đi qua điểm nào?",
+                svg: `<svg viewBox="0 0 260 120">
+                        <line x1="40" y1="60" x2="220" y2="60" stroke="#1d4ed8" stroke-width="4"/>
+                        <line x1="130" y1="15" x2="130" y2="105" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4"/>
+                        <circle cx="40" cy="60" r="5" fill="#1e3a8a"/><text x="35" y="48" font-weight="900">A</text>
+                        <circle cx="130" cy="60" r="5" fill="#ef4444"/><text x="136" y="48" font-weight="900" fill="#ef4444">I</text>
+                        <circle cx="220" cy="60" r="5" fill="#1e3a8a"/><text x="215" y="48" font-weight="900">B</text>
+                        <text x="136" y="102" font-weight="900" fill="#ef4444">d</text>
+                      </svg>`,
+                options: [
+                    "Đi qua đầu mút A và vuông góc với AB",
+                    "Đi qua trung điểm I của đoạn thẳng AB (cách A một khoảng 3 cm) và vuông góc với AB",
+                    "Trùng với đường thẳng AB",
+                    "Đi qua điểm cách A một khoảng 2 cm"
+                ],
+                answer: 1,
+                explain: "Đoạn thẳng AB có trục đối xứng là đường trung trực của nó: đi qua trung điểm I (cách mỗi đầu mút 6 : 2 = 3 cm) và vuông góc với AB."
+            },
+            {
+                level: "Vận dụng",
+                q: "Khi gấp đôi một tờ giấy hình vuông theo một đường chéo rồi cắt bỏ một góc nhọn, sau khi mở tờ giấy ra ta được hình mới có tính chất gì?",
+                svg: `<svg viewBox="0 0 240 135">
+                        <polygon points="30,115 110,115 110,35" fill="#bae6fd" stroke="#0284c4" stroke-width="2.5"/>
+                        <line x1="30" y1="115" x2="110" y2="35" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,3"/>
+                        <text x="135" y="75" font-size="22" font-weight="900" fill="#4f46e5">➔ Mở ra</text>
+                      </svg>`,
+                options: [
+                    "Luôn là hình có trục đối xứng (chính là nếp gấp đường chéo)",
+                    "Không bao giờ có trục đối xứng",
+                    "Luôn biến thành hình tròn",
+                    "Không có đỉnh nào đối xứng nhau"
+                ],
+                answer: 0,
+                explain: "Mọi hình được tạo ra từ thao tác gấp đôi tờ giấy và cắt đều nhận chính đường nếp gấp làm trục đối xứng!"
+            }
+        ];
+
+        // ==========================================
+        // 3. GAME STATE & TIMER LOGIC
+        // ==========================================
+        let currentStudent = { name: "", className: "" };
+        let currentIndex = 0;
+        let correctCount = 0;
+        let startTime = 0;
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let answeredCurrent = false;
+
+        const STORAGE_KEY = "toan6_trucdoixung_records_v1";
+
+        function getRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveRecord(record) {
+            const list = getRecords();
+            list.push(record);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startGame(e) {
+            e.preventDefault();
+            sfxClick();
+            const nameVal = document.getElementById('student-name').value.trim();
+            const classVal = document.getElementById('student-class').value;
+            if (!nameVal || !classVal) return;
+
+            currentStudent = { name: nameVal, className: classVal };
+            currentIndex = 0;
+            correctCount = 0;
+            elapsedSeconds = 0;
+
+            document.getElementById('hud-name').innerText = currentStudent.name;
+            document.getElementById('hud-class').innerText = "Lớp " + currentStudent.className;
+            document.getElementById('hud-score').innerText = "0.0";
+            document.getElementById('hud-timer').innerText = "00:00";
+
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+
+            startTime = Date.now();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('hud-timer').innerText = formatTime(elapsedSeconds);
+            }, 500);
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answeredCurrent = false;
+            const qObj = QUESTIONS[currentIndex];
+            document.getElementById('question-counter').innerText = `Câu ${currentIndex + 1} / ${QUESTIONS.length}`;
+            document.getElementById('question-level').innerText = `Mức độ: ${qObj.level}`;
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / QUESTIONS.length) * 100}%`;
+            document.getElementById('question-text').innerText = qObj.q;
+            document.getElementById('question-visual').innerHTML = qObj.svg;
+
+            const fb = document.getElementById('feedback-box');
+            fb.classList.add('hidden');
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-800 text-sm sm:text-base flex items-center gap-3";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span class="flex-1">${optText}</span>
+                `;
+                btn.onclick = () => selectOption(idx, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIdx, clickedBtn) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const qObj = QUESTIONS[currentIndex];
+            const buttons = document.querySelectorAll('#options-grid button');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedIdx === qObj.answer;
+            const fb = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDesc = document.getElementById('feedback-desc');
+
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'bg-rose-50', 'border-rose-400');
+
+            if (isCorrect) {
+                sfxCorrect();
+                correctCount++;
+                clickedBtn.classList.remove('border-slate-200', 'bg-white');
+                clickedBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                fb.classList.add('bg-emerald-50', 'border-emerald-400');
+                fbIcon.innerText = "🎉";
+                fbTitle.innerText = "Chính xác! Tuyệt vời!";
+                fbTitle.className = "font-black text-base mb-1 text-emerald-700";
+            } else {
+                sfxWrong();
+                clickedBtn.classList.remove('border-slate-200', 'bg-white');
+                clickedBtn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+
+                const rightBtn = buttons[qObj.answer];
+                rightBtn.classList.remove('border-slate-200', 'bg-white');
+                rightBtn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+
+                fb.classList.add('bg-rose-50', 'border-rose-400');
+                fbIcon.innerText = "💡";
+                fbTitle.innerText = "Chưa chính xác rồi!";
+                fbTitle.className = "font-black text-base mb-1 text-rose-700";
+            }
+
+            const currentScore = ((correctCount / QUESTIONS.length) * 10).toFixed(1);
+            document.getElementById('hud-score').innerText = currentScore;
+            fbDesc.innerText = qObj.explain;
+        }
+
+        function nextQuestion() {
+            sfxClick();
+            currentIndex++;
+            if (currentIndex < QUESTIONS.length) {
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        function classifyTT22(score) {
+            if (score >= 8.0) return { label: "Tốt", badgeClass: "bg-emerald-100 text-emerald-800" };
+            if (score >= 6.5) return { label: "Khá", badgeClass: "bg-blue-100 text-blue-800" };
+            if (score >= 5.0) return { label: "Đạt", badgeClass: "bg-amber-100 text-amber-800" };
+            return { label: "Chưa đạt", badgeClass: "bg-rose-100 text-rose-800" };
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+            const finalTime = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+            const finalScore = Number(((correctCount / QUESTIONS.length) * 10).toFixed(1));
+            const rankInfo = classifyTT22(finalScore);
+
+            saveRecord({
+                name: currentStudent.name,
+                className: currentStudent.className,
+                correct: correctCount,
+                total: QUESTIONS.length,
+                score: finalScore,
+                time: finalTime,
+                timestamp: Date.now()
+            });
+
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('personal-summary').classList.remove('hidden');
+
+            document.getElementById('res-student-info').innerText = `${currentStudent.name} - Lớp ${currentStudent.className}`;
+            document.getElementById('res-score').innerText = finalScore.toFixed(1);
+            document.getElementById('res-correct').innerText = `${correctCount}/${QUESTIONS.length}`;
+            document.getElementById('res-time').innerText = `${finalTime}s`;
+
+            const badge = document.getElementById('res-rank-badge');
+            badge.className = `inline-flex items-center gap-2 px-5 py-2 rounded-2xl font-black text-sm sm:text-base ${rankInfo.badgeClass}`;
+            badge.innerText = `🏅 Xếp loại: ${rankInfo.label.toUpperCase()}`;
+
+            renderLeaderboardAndStats();
+
+            if (finalScore >= 8.0) {
+                sfxVictory();
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        function showLeaderboardOnly() {
+            sfxClick();
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('personal-summary').classList.add('hidden');
+            renderLeaderboardAndStats();
+        }
+
+        function resetToLogin() {
+            sfxClick();
+            document.getElementById('student-name').value = "";
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 4. LEADERBOARD, TOP 3 PODIUM & TT22 STATS
+        // ==========================================
+        function renderLeaderboardAndStats() {
+            const filterClass = document.getElementById('filter-class').value;
+            let records = getRecords();
+
+            if (filterClass !== "ALL") {
+                records = records.filter(r => r.className === filterClass);
+            }
+
+            // Sort: Higher score first, then faster time (smaller seconds)
+            records.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+
+            // 1. Render Top 3 Podium
+            const podium = document.getElementById('top3-podium');
+            const top3 = [records[1], records[0], records[2]]; // Order: Silver (2nd), Gold (1st), Bronze (3rd)
+            const podiumMeta = [
+                { rank: 2, medal: "🥈", title: "Á QUÂN", bg: "bg-slate-100 border-slate-300", height: "sm:min-h-[155px]", order: "order-2 sm:order-1" },
+                { rank: 1, medal: "🥇", title: "QUÁN QUÂN", bg: "bg-amber-50 border-amber-400 podium-1", height: "sm:min-h-[185px]", order: "order-1 sm:order-2" },
+                { rank: 3, medal: "🥉", title: "QUÝ QUÂN", bg: "bg-orange-50 border-orange-300", height: "sm:min-h-[140px]", order: "order-3 sm:order-3" }
+            ];
+
+            podium.innerHTML = "";
+            podiumMeta.forEach((meta, idx) => {
+                const st = top3[idx];
+                const card = document.createElement('div');
+                card.className = `${meta.order} ${meta.bg} ${meta.height} border-2 rounded-2xl p-4 text-center flex flex-col justify-center shadow-sm`;
+                if (st) {
+                    card.innerHTML = `
+                        <div class="text-3xl sm:text-4xl mb-1">${meta.medal}</div>
+                        <div class="text-[11px] font-black tracking-wider text-indigo-700 uppercase">${meta.title}</div>
+                        <div class="font-black text-slate-900 text-base sm:text-lg line-clamp-1 mt-0.5">${st.name}</div>
+                        <div class="text-xs font-bold text-slate-600 mb-2">Lớp ${st.className}</div>
+                        <div class="inline-flex justify-center gap-2 bg-white/80 rounded-xl py-1 px-2.5 text-xs font-black text-slate-800 border border-slate-200 mx-auto">
+                            <span class="text-indigo-700">${st.score.toFixed(1)} đ</span>
+                            <span>•</span>
+                            <span class="text-amber-700">⏱ ${st.time}s</span>
+                        </div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="text-3xl opacity-40 mb-1">${meta.medal}</div>
+                        <div class="text-xs font-extrabold text-slate-400">${meta.title}</div>
+                        <div class="text-xs font-bold text-slate-400 mt-1">Đang chờ chủ nhân...</div>
+                    `;
+                }
+                podium.appendChild(card);
+            });
+
+            // 2. Compute TT22 Stats
+            const total = records.length;
+            let cTot = 0, cKha = 0, cDat = 0, cChuaDat = 0;
+            records.forEach(r => {
+                if (r.score >= 8.0) cTot++;
+                else if (r.score >= 6.5) cKha++;
+                else if (r.score >= 5.0) cDat++;
+                else cChuaDat++;
+            });
+            const pct = (n) => total ? Math.round((n / total) * 100) : 0;
+            document.getElementById('stat-tot').innerText = `${cTot} (${pct(cTot)}%)`;
+            document.getElementById('stat-kha').innerText = `${cKha} (${pct(cKha)}%)`;
+            document.getElementById('stat-dat').innerText = `${cDat} (${pct(cDat)}%)`;
+            document.getElementById('stat-chuadat').innerText = `${cChuaDat} (${pct(cChuaDat)}%)`;
+
+            // 3. Render Full Table
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = "";
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có dữ liệu học sinh tham gia. Hãy là người đầu tiên!</td></tr>`;
+                return;
+            }
+
+            records.forEach((r, idx) => {
+                const rank = idx + 1;
+                const rankDisplay = rank === 1 ? "🥇 1" : rank === 2 ? "🥈 2" : rank === 3 ? "🥉 3" : rank;
+                const clsInfo = classifyTT22(r.score);
+                const tr = document.createElement('tr');
+                tr.className = rank <= 3 ? "bg-amber-50/40" : "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="py-2.5 px-3 text-center font-black">${rankDisplay}</td>
+                    <td class="py-2.5 px-3 text-slate-900">${r.name}</td>
+                    <td class="py-2.5 px-3 text-center text-indigo-700">${r.className}</td>
+                    <td class="py-2.5 px-3 text-center font-black text-slate-900">${r.score.toFixed(1)}</td>
+                    <td class="py-2.5 px-3 text-center text-slate-600">${r.time}s</td>
+                    <td class="py-2.5 px-3 text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${clsInfo.badgeClass}">${clsInfo.label}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            const records = getRecords();
+            if (records.length === 0) {
+                alert("Chưa có dữ liệu để xuất file!");
+                return;
+            }
+            records.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.time - b.time));
+            let csv = "﻿Hạng,Họ và tên,Lớp,Số câu đúng,Điểm hệ 10,Thời gian (giây),Xếp loại
+";
+            records.forEach((r, i) => {
+                const xl = classifyTT22(r.score).label;
+                csv += `${i + 1},"${r.name}","${r.className}",${r.correct}/${r.total},${r.score.toFixed(1)},${r.time},"${xl}"
+`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Ket_Qua_Dau_Truong_Truc_Doi_Xung.csv";
+            a.click();
+        }
+
+        function clearAllRecords() {
+            if (confirm("Thầy/cô có chắc chắn muốn xóa toàn bộ bảng điểm lưu tạm trên trình duyệt này?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderLeaderboardAndStats();
+            }
+        }
+
+        // ==========================================
+        // 5. QR CODE GENERATOR FOR GITHUB PAGES LINK
+        // ==========================================
+        let qrInstance = null;
+        function openQRModal() {
+            sfxClick();
+            const modal = document.getElementById('qr-modal');
+            modal.classList.remove('hidden');
+            const currentUrl = window.location.href;
+            document.getElementById('current-url-text').innerText = currentUrl;
+
+            const box = document.getElementById('qrcode-box');
+            box.innerHTML = "";
+            qrInstance = new QRCode(box, {
+                text: currentUrl,
+                width: 190,
+                height: 190,
+                colorDark: "#1e1b4b",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function closeQRModal() {
+            sfxClick();
+            document.getElementById('qr-modal').classList.add('hidden');
+        }
+
+        function copyGameLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert("Đã sao chép đường link trò chơi!");
+            });
+        }
+    </script>
+</body>
+</html>
